@@ -203,21 +203,11 @@
     });
   }
 
-  function renderCharacterStylePills() {
-    const host = document.getElementById('charStyleSwitcher');
-    if (!host) return;
-    const activeStyle = Storage.getCharacterStyle();
-    host.querySelectorAll('[data-char-style]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.charStyle === activeStyle);
-    });
-  }
-
   function render() {
     renderStats();
     renderMonthGrid();
     renderSelectedDayDetail();
     renderRestDayDefaults();
-    renderCharacterStylePills();
   }
 
   function bindEvents() {
@@ -245,16 +235,6 @@
       resetToCurrentMonth();
       render();
     });
-
-    const styleHost = document.getElementById('charStyleSwitcher');
-    if (styleHost) {
-      styleHost.querySelectorAll('[data-char-style]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          Storage.setCharacterStyle(btn.dataset.charStyle);
-          renderCharacterStylePills();
-        });
-      });
-    }
 
     // Exportar respaldo JSON
     document.getElementById('exportBackupBtn').addEventListener('click', () => {

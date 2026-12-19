@@ -125,20 +125,40 @@
       .replace(/"/g, '&quot;');
   }
 
-  function renderHabitGroup(containerId, list, isTodayRest) {
+  function renderHabitGroup(containerId, list) {
     const host = document.getElementById(containerId);
+    if (!host) return;
     const dayState = Storage.getDayState();
 
     host.innerHTML = list.map((h) => {
       const checked = Boolean(dayState.habits[h.id]);
+      const isAuto = h.system === 'morning_workout';
       let displayLabel = h.label;
       let displayNote = h.autoNote || '';
 
-      if (h.system === 'main_workout' && isTodayRest) {
-        displayLabel = h.restLabel || 'Descanso activo / movilidad suave ☕';
-        displayNote = 'Día de descanso programado (toca si saliste a caminar/estirar)';
-      } else if (h.system === 'morning_workout' && !checked && dayState.morningStretchDone && !dayState.morningPelvicDone) {
+      if (isAuto && !checked && dayState.morningStretchDone && !dayState.morningPelvicDone) {
         displayNote = 'Estiramiento listo ✓ · falta Pelvic Flow';
+      } else if (isAuto && !checked) {
+        displayNote = 'Se marca automáticamente al terminar';
+      } else if (isAuto && checked) {
+        displayNote = 'Completada hoy ✓';
+      }
+
+      if (isAuto) {
+        return `
+          <div data-habit-id="${escapeHTML(h.id)}" class="habit-row is-auto ${checked ? 'checked' : ''}" aria-disabled="true">
+            <span class="habit-checkbox">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+            </span>
+            <div style="min-width: 0; flex: 1;">
+              <p class="habit-label">${escapeHTML(displayLabel)}</p>
+              ${displayNote ? `<p class="habit-note">${escapeHTML(displayNote)}</p>` : ''}
+            </div>
+            <span class="habit-auto-badge">${checked ? 'Listo' : 'Auto'}</span>
+          </div>
+        `;
       }
 
       return `
@@ -156,12 +176,13 @@
       `;
     }).join('');
 
-    host.querySelectorAll('[data-habit-id]').forEach((btn) => {
+    host.querySelectorAll('button[data-habit-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.habitId;
         const st = Storage.getDayState();
         st.habits[id] = !st.habits[id];
         Storage.saveDayState(st);
+        Player.playHabitSound(st.habits[id]);
         renderAllHabits();
         if (activePage === 1) Calendar.render();
       });
@@ -171,7 +192,7 @@
   function updateGlobalProgress() {
     const cfg = Storage.getHabitsConfig();
     const dayState = Storage.getDayState();
-    const all = [...cfg.manana, ...cfg.tarde, ...cfg.noche];
+    const all = [...cfg.manana, ...cfg.noche];
     const done = all.filter((h) => Boolean(dayState.habits[h.id])).length;
     const pct = all.length > 0 ? Math.round((done / all.length) * 100) : 0;
 
@@ -179,12 +200,12 @@
     document.getElementById('globalProgressBar').style.width = `${pct}%`;
 
     const mDone = cfg.manana.filter((h) => dayState.habits[h.id]).length;
-    const tDone = cfg.tarde.filter((h) => dayState.habits[h.id]).length;
     const nDone = cfg.noche.filter((h) => dayState.habits[h.id]).length;
 
-    document.getElementById('morningHabitsCount').textContent = `${mDone}/${cfg.manana.length}`;
-    document.getElementById('afternoonHabitsCount').textContent = `${tDone}/${cfg.tarde.length}`;
-    document.getElementById('nightHabitsCount').textContent = `${nDone}/${cfg.noche.length}`;
+    const mCountEl = document.getElementById('morningHabitsCount');
+    if (mCountEl) mCountEl.textContent = `${mDone}/${cfg.manana.length}`;
+    const nCountEl = document.getElementById('nightHabitsCount');
+    if (nCountEl) nCountEl.textContent = `${nDone}/${cfg.noche.length}`;
 
     document.getElementById('summaryHabitsNum').textContent = `${done} / ${all.length}`;
     document.getElementById('summaryWorkoutsNum').textContent = String(dayState.completedWorkouts.length);
@@ -205,11 +226,11 @@
   function renderAllHabits() {
     const cfg = Storage.getHabitsConfig();
     const isTodayRest = Storage.isRestDay(Storage.getLoadedDateKey());
-    document.getElementById('restDayBadgeToday').classList.toggle('hidden', !isTodayRest);
+    const restBadge = document.getElementById('restDayBadgeToday');
+    if (restBadge) restBadge.classList.toggle('hidden', !isTodayRest);
 
-    renderHabitGroup('morningHabitsList', cfg.manana, isTodayRest);
-    renderHabitGroup('afternoonHabitsList', cfg.tarde, isTodayRest);
-    renderHabitGroup('nightHabitsList', cfg.noche, isTodayRest);
+    renderHabitGroup('morningHabitsList', cfg.manana);
+    renderHabitGroup('nightHabitsList', cfg.noche);
     updateGlobalProgress();
   }
 
@@ -313,7 +334,9 @@
     });
 
     const mins = Player.estimateQueueMinutes(Player.buildFullMorningQueue(combo));
-    document.getElementById('startAllMorningLabel').textContent = `Hacer todo seguido (~${mins} min)`;
+    document.getElementById('startAllMorningLabel').textContent = `Empezar rutina matutina (~${mins} min)`;
+    const optFullMins = document.getElementById('morningOptFullMins');
+    if (optFullMins) optFullMins.textContent = `~${mins} min`;
   }
 
   /* =========================================================================
@@ -323,7 +346,7 @@
     const meta = Storage.getMeta();
     const routine = Data.ABC_ROUTINES[selectedAbcDay];
 
-    document.getElementById('nextDayBadge').textContent = `Toca hoy: Día ${meta.nextAbcDay}`;
+    document.getElementById('nextDayBadge').textContent = `Toca hoy · Día ${meta.nextAbcDay}`;
     document.getElementById('abcTitle').textContent = routine.title;
     document.getElementById('abcSubtitle').textContent = routine.subtitle;
     document.getElementById('startAbcBtnText').textContent = `Empezar Día ${selectedAbcDay}`;
@@ -342,6 +365,9 @@
     host.innerHTML = routine.slots.map((slot, idx) => {
       const ex = Storage.getActiveSlotExercise(slot);
       const dotColor = ex.zoneColor || '#5B8FC9';
+      const savedReps = meta.exerciseReps && meta.exerciseReps[slot.slotId];
+      const spec = Storage.parseRepsSpec(ex.reps);
+      const doseDisplay = savedReps ? `${ex.sets} × ${savedReps} ${spec.suffix}` : `${ex.sets} × ${ex.reps}`;
       return `
         <button type="button" data-abc-slot-idx="${idx}" class="ex-list-card">
           <div style="min-width: 0; flex: 1;">
@@ -353,7 +379,7 @@
           </div>
           <div class="ex-list-meta">
             <span class="level-tag">Nv.${ex.level}</span>
-            <span class="dose-tag">${ex.sets} × ${escapeHTML(ex.reps)}</span>
+            <span class="dose-tag">${escapeHTML(doseDisplay)}</span>
           </div>
         </button>
       `;
@@ -378,50 +404,135 @@
     });
   }
 
-  function renderAbsPreview() {
-    const host = document.getElementById('absPreviewList');
-    host.innerHTML = Data.ABS_EXERCISES.map((ex, i) => {
-      const dose = ex.mode === 'time' ? `${ex.durationSec} seg${ex.perSide ? ' / lado' : ''}` : ex.repsLabel;
-      return `
-        <button type="button" data-abs-idx="${i}" class="ex-chip-card">
-          <p class="text-xs font-semibold text-slate-200 truncate" style="margin: 0;">${escapeHTML(ex.name)}</p>
-          <p class="text-xs text-slate-400 mt-0.5" style="margin-bottom: 0; font-size: 0.6875rem;">${escapeHTML(dose)}</p>
-        </button>
-      `;
-    }).join('');
+  function pickRandomAbsByPillar(pillar) {
+    const pool = Data.ABS_BANK.filter((e) => e.pillar === pillar);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
 
-    host.querySelectorAll('[data-abs-idx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const ex = Data.ABS_EXERCISES[Number(btn.dataset.absIdx)];
-        const dose = ex.mode === 'time' ? `${ex.durationSec} seg${ex.perSide ? ' / lado' : ''}` : ex.repsLabel;
-        Player.openPreviewModal({
-          anim: ex.anim,
-          name: ex.name,
-          tag: 'Abdomen Express',
-          tagClass: 'badge-indigo',
-          accent: '#6366F1',
-          dose,
-          howTo: ex.howTo
+  function ensureDailyAbsCombo(forceNew = false) {
+    const dayState = Storage.getDayState();
+    if (!forceNew && Array.isArray(dayState.absComboIds) && dayState.absComboIds.length === 4) {
+      const found = dayState.absComboIds
+        .map((id) => Data.ABS_BANK.find((e) => e.id === id))
+        .filter(Boolean);
+      if (found.length === 4) return found;
+    }
+    const combo = [
+      pickRandomAbsByPillar('abs1'),
+      pickRandomAbsByPillar('abs2'),
+      pickRandomAbsByPillar('abs3'),
+      pickRandomAbsByPillar('abs4')
+    ];
+    dayState.absComboIds = combo.map((e) => e.id);
+    Storage.saveDayState(dayState);
+    return combo;
+  }
+
+  function renderDailyAbs() {
+    const combo = ensureDailyAbsCombo(false);
+    const badgeEl = document.getElementById('absScheduleBadge');
+    if (badgeEl) {
+      const rec = Storage.isAbsRecommendedToday(Storage.getLoadedDateKey());
+      badgeEl.textContent = rec.label;
+      badgeEl.className = rec.status === 'done'
+        ? 'pill-badge badge-emerald'
+        : rec.status === 'recommended'
+          ? 'pill-badge badge-indigo'
+          : 'pill-badge badge-slate';
+    }
+
+    const host = document.getElementById('absPreviewList');
+    if (host) {
+      host.innerHTML = combo.map((ex, i) => {
+        const p = Data.ABS_PILLARS[ex.pillar];
+        return `
+          <button type="button" data-abs-idx="${i}" class="ex-list-card">
+            <div style="min-width: 0;">
+              <div style="display: flex; align-items: center; gap: 0.4rem;">
+                <span class="pillar-dot ${p.dotClass}"></span>
+                <span class="text-xs font-semibold text-slate-400" style="font-size: 0.6875rem;">${i + 1}. ${escapeHTML(p.name)}</span>
+              </div>
+              <p class="text-sm font-semibold text-slate-100 truncate mt-0.5" style="margin-bottom: 0;">${escapeHTML(ex.name)}</p>
+            </div>
+            <span class="pill-badge badge-slate" style="flex-shrink: 0;">${escapeHTML(ex.dose)}</span>
+          </button>
+        `;
+      }).join('');
+
+      host.querySelectorAll('[data-abs-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ex = combo[Number(btn.dataset.absIdx)];
+          const p = Data.ABS_PILLARS[ex.pillar];
+          Player.openPreviewModal({
+            anim: ex.anim,
+            name: ex.name,
+            tag: p.name,
+            tagClass: p.badgeClass,
+            accent: p.accent,
+            dose: ex.dose,
+            howTo: ex.howTo
+          });
         });
       });
-    });
+    }
+
+    const mins = Player.estimateQueueMinutes(Player.buildAbsQueue(combo));
+    const btnText = document.getElementById('startAbsBtnText');
+    if (btnText) btnText.textContent = `Empezar Abdomen (~${mins} min)`;
+    const durBadge = document.getElementById('absEstDurationBadge');
+    if (durBadge) durBadge.textContent = `~${mins} min · 2 vueltas`;
   }
 
   /* =========================================================================
-     MODAL: BANCO DE 16 EJERCICIOS
+     MODAL: BANCO DE 16 EJERCICIOS (PELVIC FLOW / ABDOMEN)
      ========================================================================= */
-  function renderBankModal(filter = 'all') {
+  let activeBankMode = 'pelvic';
+
+  function renderBankModal(filter = 'all', mode = activeBankMode) {
+    activeBankMode = mode === 'abs' ? 'abs' : 'pelvic';
+    const isAbs = activeBankMode === 'abs';
+    const bank = isAbs ? Data.ABS_BANK : Data.PELVIC_BANK;
+    const pillars = isAbs ? Data.ABS_PILLARS : Data.PILLARS;
+
+    const titleEl = document.getElementById('bankModalTitle');
+    const subEl = document.getElementById('bankModalSubtitle');
+    if (titleEl) titleEl.textContent = isAbs ? 'Banco Abdomen · 4 Pilares (16)' : 'Banco Pelvic Flow & Core (16)';
+    if (subEl) subEl.textContent = isAbs
+      ? 'Superior, inferior, oblicuos y estabilidad (interdiario 3×/sem).'
+      : 'Filtra por pilar para consultar técnica y dosis.';
+
+    const filtersBar = document.getElementById('bankFiltersBar');
+    if (filtersBar) {
+      const defs = isAbs
+        ? [
+            { id: 'all', label: 'Todos (16)' },
+            { id: 'abs1', label: 'Superior (4)' },
+            { id: 'abs2', label: 'Inferior (4)' },
+            { id: 'abs3', label: 'Oblicuos (4)' },
+            { id: 'abs4', label: 'Estabilidad (4)' }
+          ]
+        : [
+            { id: 'all', label: 'Todos (16)' },
+            { id: 'pilar1', label: 'Flujo (5)' },
+            { id: 'pilar2', label: 'Potencia (4)' },
+            { id: 'pilar3', label: 'Soporte (4)' },
+            { id: 'pilar4', label: 'Control (3)' }
+          ];
+      filtersBar.innerHTML = defs.map((f) => `
+        <button data-bank-filter="${f.id}" class="bank-filter-btn ${filter === f.id ? 'active' : ''}" type="button">${f.label}</button>
+      `).join('');
+      filtersBar.querySelectorAll('.bank-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => renderBankModal(btn.dataset.bankFilter, activeBankMode));
+      });
+    }
+
     const grid = document.getElementById('bankGrid');
     grid.innerHTML = '';
     const animators = [];
 
-    document.querySelectorAll('.bank-filter-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.bankFilter === filter);
-    });
-
-    const items = filter === 'all' ? Data.PELVIC_BANK : Data.PELVIC_BANK.filter((e) => e.pillar === filter);
+    const items = filter === 'all' ? bank : bank.filter((e) => e.pillar === filter);
     items.forEach((ex) => {
-      const p = Data.PILLARS[ex.pillar];
+      const p = pillars[ex.pillar];
       const card = document.createElement('div');
       card.className = 'bank-card';
 
@@ -448,6 +559,13 @@
     });
 
     Animations.manager.set('bank', animators);
+  }
+
+  function openBankModal(mode = 'pelvic') {
+    const bankModal = document.getElementById('bankModal');
+    renderBankModal('all', mode);
+    bankModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
   }
 
   /* =========================================================================
@@ -524,11 +642,24 @@
   /* =========================================================================
      REFRESCO GLOBAL Y EVENTOS
      ========================================================================= */
+  function bindAccordionToggle(btnId, drawerId, chevronId) {
+    const btn = document.getElementById(btnId);
+    const drawer = document.getElementById(drawerId);
+    const chev = chevronId ? document.getElementById(chevronId) : null;
+    if (!btn || !drawer) return;
+    btn.addEventListener('click', () => {
+      const isOpen = drawer.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(isOpen));
+      if (chev) chev.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    });
+  }
+
   function refreshAllUI() {
     document.getElementById('currentDateLabel').textContent = Storage.formatSpanishDate(new Date());
     renderAllHabits();
     renderDailyPelvic();
     renderAbcView();
+    renderDailyAbs();
     if (activePage === 1) Calendar.render();
   }
 
@@ -537,29 +668,16 @@
       btn.addEventListener('click', () => switchMainTab(btn.dataset.tab));
     });
 
-    // Mañana
-    document.getElementById('startStretchBtn').addEventListener('click', () => {
-      Player.openPlayer('Estiramiento Suave', Player.buildStretchQueue(), {
-        type: 'stretch',
-        onComplete: (dayState) => {
-          dayState.morningStretchDone = true;
-          if (dayState.morningPelvicDone) dayState.habits.m_rutina = true;
-        }
-      });
-    });
+    // Mañana: botón dividido + menú desplegable
+    const modeMenu = document.getElementById('morningModeMenu');
+    const modeToggle = document.getElementById('morningModeToggleBtn');
+    const closeMorningMenu = () => {
+      if (modeMenu) modeMenu.classList.add('hidden');
+      if (modeToggle) modeToggle.setAttribute('aria-expanded', 'false');
+    };
 
-    document.getElementById('startPelvicBtn').addEventListener('click', () => {
-      const combo = ensureDailyPelvicCombo(false);
-      Player.openPlayer('Pelvic Flow & Core', Player.buildPelvicQueue(combo), {
-        type: 'pelvic',
-        onComplete: (dayState) => {
-          dayState.morningPelvicDone = true;
-          dayState.habits.m_rutina = true;
-        }
-      });
-    });
-
-    document.getElementById('startAllMorningBtn').addEventListener('click', () => {
+    const launchFullMorning = () => {
+      closeMorningMenu();
       const combo = ensureDailyPelvicCombo(false);
       const queue = Player.buildFullMorningQueue(combo);
       const mins = Player.estimateQueueMinutes(queue);
@@ -571,20 +689,61 @@
           dayState.habits.m_rutina = true;
         }
       });
-    });
+    };
 
-    document.getElementById('shufflePelvicBtn').addEventListener('click', () => {
+    document.getElementById('startAllMorningBtn').addEventListener('click', launchFullMorning);
+    if (modeToggle && modeMenu) {
+      modeToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isHidden = modeMenu.classList.toggle('hidden');
+        modeToggle.setAttribute('aria-expanded', String(!isHidden));
+      });
+      document.addEventListener('click', (e) => {
+        if (!modeMenu.classList.contains('hidden') && !modeMenu.contains(e.target) && !modeToggle.contains(e.target)) {
+          closeMorningMenu();
+        }
+      });
+    }
+
+    document.getElementById('morningOptFull').addEventListener('click', launchFullMorning);
+    document.getElementById('morningOptStretch').addEventListener('click', () => {
+      closeMorningMenu();
+      Player.openPlayer('Estiramiento Suave', Player.buildStretchQueue(), {
+        type: 'stretch',
+        onComplete: (dayState) => {
+          dayState.morningStretchDone = true;
+          if (dayState.morningPelvicDone) dayState.habits.m_rutina = true;
+        }
+      });
+    });
+    document.getElementById('morningOptPelvic').addEventListener('click', () => {
+      closeMorningMenu();
+      const combo = ensureDailyPelvicCombo(false);
+      Player.openPlayer('Pelvic Flow & Core', Player.buildPelvicQueue(combo), {
+        type: 'pelvic',
+        onComplete: (dayState) => {
+          dayState.morningPelvicDone = true;
+          dayState.habits.m_rutina = true;
+        }
+      });
+    });
+    document.getElementById('morningOptShuffle').addEventListener('click', () => {
+      closeMorningMenu();
       ensureDailyPelvicCombo(true);
       renderDailyPelvic();
     });
 
-    // Banco 16
+    // Desplegables con ojo (cerrados por defecto)
+    bindAccordionToggle('toggleMorningPreviewBtn', 'morningRoutineDrawer', 'morningPreviewChevron');
+    bindAccordionToggle('toggleAbcExercisesBtn', 'abcExercisesDrawer', 'abcExercisesChevron');
+    bindAccordionToggle('toggleAbcDayPickerBtn', 'abcDayPickerDrawer', 'abcDayPickerChevron');
+    bindAccordionToggle('toggleAbsPreviewBtn', 'absRoutineDrawer', 'absPreviewChevron');
+
+    // Bancos (16)
     const bankModal = document.getElementById('bankModal');
-    document.getElementById('openBankBtn').addEventListener('click', () => {
-      renderBankModal('all');
-      bankModal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-    });
+    document.getElementById('openBankBtn').addEventListener('click', () => openBankModal('pelvic'));
+    const openAbsBankBtn = document.getElementById('openAbsBankBtn');
+    if (openAbsBankBtn) openAbsBankBtn.addEventListener('click', () => openBankModal('abs'));
     const closeBank = () => {
       bankModal.classList.add('hidden');
       Animations.manager.clear('bank');
@@ -592,11 +751,8 @@
     };
     document.getElementById('closeBankBtn').addEventListener('click', closeBank);
     bankModal.addEventListener('click', (e) => { if (e.target === bankModal) closeBank(); });
-    document.querySelectorAll('.bank-filter-btn').forEach((btn) => {
-      btn.addEventListener('click', () => renderBankModal(btn.dataset.bankFilter));
-    });
 
-    // Tarde
+    // Tarde: Fuerza A/B/C
     document.querySelectorAll('.abc-tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         selectedAbcDay = btn.dataset.abc;
@@ -611,7 +767,6 @@
         type: 'abc',
         abcDayKey: dayDone,
         onComplete: (dayState, meta) => {
-          dayState.habits.t_entreno = true;
           const nextMap = { A: 'B', B: 'C', C: 'A' };
           meta.nextAbcDay = nextMap[dayDone] || 'A';
           selectedAbcDay = meta.nextAbcDay;
@@ -619,8 +774,17 @@
       });
     });
 
+    // Tarde: Abdomen (Banco 16 · Interdiario)
     document.getElementById('startAbsBtn').addEventListener('click', () => {
-      Player.openPlayer('Abdomen Express (~9 min)', Player.buildAbsQueue(), { type: 'abs' });
+      const combo = ensureDailyAbsCombo(false);
+      const queue = Player.buildAbsQueue(combo);
+      const mins = Player.estimateQueueMinutes(queue);
+      Player.openPlayer(`Abdomen · 4 Pilares (~${mins} min)`, queue, { type: 'abs' });
+    });
+
+    document.getElementById('shuffleAbsBtn').addEventListener('click', () => {
+      ensureDailyAbsCombo(true);
+      renderDailyAbs();
     });
 
     // Noche
@@ -694,7 +858,6 @@
     Calendar.setOnDataChanged(refreshAllUI);
 
     renderStretchPreview();
-    renderAbsPreview();
     refreshAllUI();
     Calendar.render();
 

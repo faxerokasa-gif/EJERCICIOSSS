@@ -42,6 +42,7 @@
       muted: false,
       customHabits: null,
       exerciseLevels: {},
+      exerciseReps: {},
       easyStreak: {},
       defaultRestDays: [0, 6], // Domingo (0) y Sábado (6)
       characterStyle: 'blue',
@@ -76,6 +77,7 @@
     return {
       habits: {},
       pelvicComboIds: null,
+      absComboIds: null,
       completedWorkouts: [],
       morningStretchDone: false,
       morningPelvicDone: false,
@@ -140,11 +142,15 @@
     if (metaState.customHabits && typeof metaState.customHabits === 'object') {
       return {
         manana: Array.isArray(metaState.customHabits.manana) ? metaState.customHabits.manana : cloneDefaults(Data.DEFAULT_HABITS.manana),
-        tarde: Array.isArray(metaState.customHabits.tarde) ? metaState.customHabits.tarde : cloneDefaults(Data.DEFAULT_HABITS.tarde),
+        tarde: [],
         noche: Array.isArray(metaState.customHabits.noche) ? metaState.customHabits.noche : cloneDefaults(Data.DEFAULT_HABITS.noche)
       };
     }
-    return cloneDefaults(Data.DEFAULT_HABITS);
+    return {
+      manana: cloneDefaults(Data.DEFAULT_HABITS.manana),
+      tarde: [],
+      noche: cloneDefaults(Data.DEFAULT_HABITS.noche)
+    };
   }
 
   function ensureCustomHabits() {
@@ -205,7 +211,7 @@
 
   function getAllHabitItems() {
     const cfg = getHabitsConfig();
-    return [...cfg.manana, ...cfg.tarde, ...cfg.noche];
+    return [...cfg.manana, ...cfg.noche];
   }
 
   /* =========================================================================
@@ -347,6 +353,71 @@
     return Object.assign({}, ex, { slotId: slot.slotId, levels: slot.levels });
   }
 
+  function parseRepsSpec(repsStr) {
+    const raw = String(repsStr || '').trim();
+    const match = raw.match(/(\d+)\s*(?:[–-]\s*(\d+))?\s*(.*)/);
+    if (!match) return { min: 10, max: 12, suffix: 'reps' };
+    const min = Number(match[1]) || 10;
+    const max = match[2] ? Number(match[2]) : min;
+    const suffix = (match[3] || 'reps').trim() || 'reps';
+    return { min, max, suffix };
+  }
+
+  function getExerciseReps(slotId, repsStr) {
+    const spec = parseRepsSpec(repsStr);
+    const saved = metaState.exerciseReps && metaState.exerciseReps[slotId];
+    if (typeof saved === 'number' && Number.isFinite(saved) && saved >= 1 && saved <= 60) {
+      return Math.round(saved);
+    }
+    return spec.min;
+  }
+
+  function setExerciseReps(slotId, count) {
+    if (!slotId) return Math.max(1, Math.min(60, Math.round(Number(count) || 1)));
+    const clamped = Math.max(1, Math.min(60, Math.round(Number(count) || 1)));
+    if (!metaState.exerciseReps) metaState.exerciseReps = {};
+    metaState.exerciseReps[slotId] = clamped;
+    saveMeta(metaState);
+    return clamped;
+  }
+
+  function isAbsDoneOnDate(dateKey = loadedDateKey) {
+    const st = dateKey === loadedDateKey ? dayState : loadDayState(dateKey);
+    return (st.completedWorkouts || []).some((w) => w && w.type === 'abs');
+  }
+
+  function isAbsRecommendedToday(dateKey = loadedDateKey) {
+    if (isAbsDoneOnDate(dateKey)) {
+      return { status: 'done', label: 'Completado hoy ✓' };
+    }
+    if (isRestDay(dateKey)) {
+      return { status: 'rest', label: 'Día de descanso · Opcional' };
+    }
+    const todayDate = parseDateKey(dateKey);
+    const yesterday = new Date(todayDate);
+    yesterday.setDate(todayDate.getDate() - 1);
+    if (isAbsDoneOnDate(getDateKey(yesterday))) {
+      return { status: 'rest', label: 'Descansa hoy · Interdiario' };
+    }
+    let hasRecentHistory = false;
+    for (let i = 2; i <= 7; i++) {
+      const d = new Date(todayDate);
+      d.setDate(todayDate.getDate() - i);
+      if (isAbsDoneOnDate(getDateKey(d))) {
+        hasRecentHistory = true;
+        break;
+      }
+    }
+    if (hasRecentHistory) {
+      return { status: 'recommended', label: 'Toca hoy · Interdiario' };
+    }
+    const weekday = todayDate.getDay(); // 1=Lun, 3=Mié, 5=Vie
+    if (weekday === 1 || weekday === 3 || weekday === 5) {
+      return { status: 'recommended', label: 'Toca hoy · Interdiario' };
+    }
+    return { status: 'rest', label: 'Descansa hoy · Opcional' };
+  }
+
   function recordAbcFeedback(abcDayKey, feeling) {
     if (!metaState.easyStreak) metaState.easyStreak = {};
     const routine = Data.ABC_ROUTINES[abcDayKey];
@@ -358,20 +429,29 @@
       return { promoted: false, promotedNames: [], streak: 0 };
     }
 
+    const promotableSlots = routine.slots.filter((slot) => getExerciseLevel(slot.slotId) < 4);
+    const allAtTopReps = promotableSlots.length > 0 && promotableSlots.every((slot) => {
+      const ex = getActiveSlotExercise(slot);
+      const spec = parseRepsSpec(ex.reps);
+      const saved = metaState.exerciseReps && metaState.exerciseReps[slot.slotId];
+      return typeof saved === 'number' && saved >= spec.max;
+    });
+
     const nextStreak = (metaState.easyStreak[abcDayKey] || 0) + 1;
-    if (nextStreak < 2) {
+    if (nextStreak < 2 && !allAtTopReps) {
       metaState.easyStreak[abcDayKey] = nextStreak;
       saveMeta(metaState);
       return { promoted: false, promotedNames: [], streak: nextStreak };
     }
 
-    // 2 sesiones seguidas marcadas como "Fácil": subir +1 nivel los ejercicios por debajo de Nv. 4
+    // 2 sesiones seguidas en "Fácil" o tope de repeticiones alcanzado: subir +1 nivel
     metaState.easyStreak[abcDayKey] = 0;
     const promotedNames = [];
     routine.slots.forEach((slot) => {
       const current = getExerciseLevel(slot.slotId);
       if (current < 4) {
         const nextLv = setExerciseLevel(slot.slotId, current + 1);
+        if (metaState.exerciseReps) delete metaState.exerciseReps[slot.slotId];
         const nextEx = slot.levels[nextLv - 1];
         if (nextEx) promotedNames.push(`${nextEx.name} (Nv. ${nextLv})`);
       }
@@ -474,6 +554,11 @@
     getExerciseLevel,
     setExerciseLevel,
     getActiveSlotExercise,
+    parseRepsSpec,
+    getExerciseReps,
+    setExerciseReps,
+    isAbsDoneOnDate,
+    isAbsRecommendedToday,
     recordAbcFeedback,
     getCharacterStyle,
     setCharacterStyle,

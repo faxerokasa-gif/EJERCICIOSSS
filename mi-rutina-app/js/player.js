@@ -12,32 +12,85 @@
      SONIDO WEB AUDIO API Y WAKE LOCK
      ========================================================================= */
   let audioCtx = null;
-  function playTone(freq = 587.33, duration = 0.14, type = 'sine', volume = 0.08) {
-    if (Storage.getMeta().muted) return;
+  function getAudioContext() {
+    if (Storage.getMeta().muted) return null;
     try {
       if (!audioCtx) {
         const Ctx = global.AudioContext || global.webkitAudioContext;
-        if (!Ctx) return;
+        if (!Ctx) return null;
         audioCtx = new Ctx();
       }
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playTone(freq = 587.33, duration = 0.14, type = 'sine', volume = 0.08) {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
     } catch (e) {}
   }
 
+  function playHabitSound(checked = true) {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      if (checked) {
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.065);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.095, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      } else {
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.055);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.05, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+    } catch (e) {}
+  }
+
+  function playCountdownTick() {
+    playTone(660, 0.055, 'triangle', 0.075);
+  }
+
+  function playStepDone() {
+    playTone(523.25, 0.11, 'sine', 0.075);
+    setTimeout(() => playTone(783.99, 0.16, 'sine', 0.085), 95);
+  }
+
   function playChimeFinish() {
-    playTone(523.25, 0.14);
-    setTimeout(() => playTone(659.25, 0.16), 120);
-    setTimeout(() => playTone(783.99, 0.24), 250);
+    playTone(523.25, 0.14, 'sine', 0.08);
+    setTimeout(() => playTone(659.25, 0.15, 'sine', 0.085), 110);
+    setTimeout(() => playTone(783.99, 0.18, 'sine', 0.09), 220);
+    setTimeout(() => playTone(1046.50, 0.30, 'sine', 0.095), 340);
   }
 
   let wakeLockSentinel = null;
@@ -147,6 +200,7 @@
       const ex = Storage.getActiveSlotExercise(slot);
       for (let s = 1; s <= ex.sets; s++) {
         queue.push({
+          slotId: slot.slotId,
           anim: ex.anim,
           name: ex.name,
           tag: `${ex.zone} · Nv. ${ex.level}`,
@@ -165,21 +219,25 @@
     return queue;
   }
 
-  function buildAbsQueue() {
+  function buildAbsQueue(combo) {
+    const selected = Array.isArray(combo) && combo.length === 4
+      ? combo
+      : ['abs1', 'abs2', 'abs3', 'abs4'].map((p) => Data.ABS_BANK.find((e) => e.pillar === p)).filter(Boolean);
     const queue = [];
     for (let r = 1; r <= 2; r++) {
-      Data.ABS_EXERCISES.forEach((ex) => {
+      selected.forEach((ex) => {
+        const p = Data.ABS_PILLARS[ex.pillar] || { name: 'Abdomen', badgeClass: 'badge-indigo', accent: '#8488C9' };
         queue.push({
           anim: ex.anim,
           name: ex.name,
-          tag: 'Abdomen Express',
-          tagClass: 'badge-indigo',
-          accent: '#6366F1',
+          tag: p.name,
+          tagClass: p.badgeClass,
+          accent: p.accent || '#8488C9',
           mode: ex.mode,
-          durationSec: ex.durationSec || 35,
-          repsLabel: ex.repsLabel || '',
+          durationSec: ex.durationSec || 30,
+          repsLabel: ex.repsLabel || ex.dose || '12 reps',
           perSide: Boolean(ex.perSide),
-          restSec: ex.restSec,
+          restSec: ex.restSec || 20,
           setLabel: `Vuelta ${r} de 2`,
           howTo: ex.howTo
         });
@@ -208,6 +266,7 @@
   let overlayMode = null; // 'rest' | 'side' | 'prep' | null
   let overlayRemaining = 0;
   let isCompletedView = false;
+  let currentStepReps = 10;
   let onUIRefresh = null;
 
   function setUIRefreshCallback(cb) {
@@ -275,6 +334,29 @@
 
     document.getElementById('playerHowToContent').classList.remove('open');
     document.getElementById('playerHowToChevron').style.transform = 'rotate(0deg)';
+    document.getElementById('playerHowToToggle').setAttribute('aria-expanded', 'false');
+
+    const boardToggle = document.getElementById('playerBoardToggle');
+    const boardDrawer = document.getElementById('playerBoardDrawer');
+    const boardChevron = document.getElementById('playerBoardChevron');
+    const boardSvgHost = document.getElementById('playerBoardSvgHost');
+    const boardSubEl = document.getElementById('playerBoardSubtitle');
+    if (boardDrawer) boardDrawer.classList.remove('open');
+    if (boardChevron) boardChevron.style.transform = 'rotate(0deg)';
+    if (boardToggle) boardToggle.setAttribute('aria-expanded', 'false');
+    const boardCfg = MiRutina.BoardGuide ? MiRutina.BoardGuide.getConfigForAnim(step.anim) : null;
+    if (boardToggle && boardSvgHost && boardSubEl) {
+      if (boardCfg) {
+        boardToggle.classList.remove('hidden');
+        boardSvgHost.innerHTML = '';
+        boardSvgHost.appendChild(MiRutina.BoardGuide.createTablaRealSVG(boardCfg.key));
+        boardSubEl.textContent = boardCfg.subtitle || '';
+      } else {
+        boardToggle.classList.add('hidden');
+        boardSvgHost.innerHTML = '';
+        boardSubEl.textContent = '';
+      }
+    }
 
     const sidePill = document.getElementById('playerSidePill');
     if (step.perSide && step.mode === 'time') {
@@ -294,6 +376,7 @@
     const repsArea = document.getElementById('repsDisplayArea');
     const primaryBtn = document.getElementById('playerPrimaryBtn');
 
+    const isLastStep = playerIdx === playerQueue.length - 1;
     if (step.mode === 'time') {
       timeArea.classList.remove('hidden');
       repsArea.classList.add('hidden');
@@ -306,8 +389,19 @@
     } else {
       timeArea.classList.add('hidden');
       repsArea.classList.remove('hidden');
-      document.getElementById('playerRepsGoal').textContent = step.repsLabel;
-      primaryBtn.textContent = step.restSec > 0 ? 'Serie lista (descansar)' : 'Serie lista ✓';
+      const spec = Storage.parseRepsSpec(step.repsLabel);
+      currentStepReps = step.slotId ? Storage.getExerciseReps(step.slotId, step.repsLabel) : spec.min;
+      const targetEl = document.getElementById('playerRepsTarget');
+      const valEl = document.getElementById('playerRepsValue');
+      const unitEl = document.getElementById('playerRepsUnit');
+      if (targetEl) targetEl.textContent = `Meta: ${step.repsLabel}`;
+      if (valEl) valEl.textContent = String(currentStepReps);
+      if (unitEl) unitEl.textContent = spec.suffix;
+      if (isLastStep) {
+        primaryBtn.textContent = 'Finalizar rutina ✓';
+      } else {
+        primaryBtn.textContent = step.restSec > 0 ? 'Serie lista (descansar)' : 'Serie lista ✓';
+      }
     }
 
     document.getElementById('playerPrevBtn').disabled = playerIdx === 0;
@@ -411,13 +505,13 @@
     timerEl.textContent = mode === 'rest' ? formatMMSS(overlayRemaining) : String(overlayRemaining);
     add15Btn.classList.toggle('hidden', mode !== 'rest');
     document.getElementById('playerOverlay').classList.remove('hidden');
-    playTone(440, 0.1);
+    playCountdownTick();
 
     playerTimerId = setInterval(() => {
       overlayRemaining -= 1;
       if (overlayRemaining > 0) {
         timerEl.textContent = mode === 'rest' ? formatMMSS(overlayRemaining) : String(overlayRemaining);
-        if (overlayRemaining <= 3) playTone(523.25, 0.08);
+        if (overlayRemaining <= 3) playCountdownTick();
         return;
       }
       resolveOverlay();
@@ -429,7 +523,7 @@
     stopPlayerTimer();
     overlayMode = null;
     document.getElementById('playerOverlay').classList.add('hidden');
-    playTone(659.25, 0.16);
+    playStepDone();
 
     if (mode === 'prep') {
       startTimeCountdownDirect();
@@ -478,13 +572,13 @@
     playerPaused = false;
     document.getElementById('playerPrimaryBtn').textContent = 'Pausar';
     document.getElementById('playerTimeState').textContent = 'En curso';
-    playTone(587.33, 0.1);
+    playStepDone();
 
     playerTimerId = setInterval(() => {
       if (playerRemaining > 1) {
         playerRemaining -= 1;
         updateRing();
-        if (playerRemaining <= 3) playTone(523.25, 0.07);
+        if (playerRemaining <= 3) playCountdownTick();
         return;
       }
       playerRemaining = 0;
@@ -637,12 +731,56 @@
       const chev = document.getElementById('playerHowToChevron');
       const isOpen = content.classList.toggle('open');
       chev.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      document.getElementById('playerHowToToggle').setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) {
+        const bd = document.getElementById('playerBoardDrawer');
+        if (bd) bd.classList.remove('open');
+        const bc = document.getElementById('playerBoardChevron');
+        if (bc) bc.style.transform = 'rotate(0deg)';
+        const bt = document.getElementById('playerBoardToggle');
+        if (bt) bt.setAttribute('aria-expanded', 'false');
+      }
     });
+
+    const boardToggleBtn = document.getElementById('playerBoardToggle');
+    if (boardToggleBtn) {
+      boardToggleBtn.addEventListener('click', () => {
+        const drawer = document.getElementById('playerBoardDrawer');
+        const chev = document.getElementById('playerBoardChevron');
+        const isOpen = drawer.classList.toggle('open');
+        chev.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        boardToggleBtn.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) {
+          document.getElementById('playerHowToContent').classList.remove('open');
+          document.getElementById('playerHowToChevron').style.transform = 'rotate(0deg)';
+          document.getElementById('playerHowToToggle').setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    const adjustStepReps = (delta) => {
+      const step = playerQueue[playerIdx];
+      if (!step || step.mode !== 'reps') return;
+      currentStepReps = Math.max(1, Math.min(60, currentStepReps + delta));
+      const valEl = document.getElementById('playerRepsValue');
+      if (valEl) valEl.textContent = String(currentStepReps);
+      if (step.slotId) {
+        Storage.setExerciseReps(step.slotId, currentStepReps);
+      }
+      playHabitSound(delta > 0);
+    };
+    const repsMinusBtn = document.getElementById('playerRepsMinusBtn');
+    const repsPlusBtn = document.getElementById('playerRepsPlusBtn');
+    if (repsMinusBtn) repsMinusBtn.addEventListener('click', () => adjustStepReps(-1));
+    if (repsPlusBtn) repsPlusBtn.addEventListener('click', () => adjustStepReps(1));
 
     document.getElementById('playerPrimaryBtn').addEventListener('click', () => {
       const step = playerQueue[playerIdx];
       if (!step) return;
       if (step.mode === 'reps') {
+        if (step.slotId) {
+          Storage.setExerciseReps(step.slotId, currentStepReps);
+        }
         completeCurrentStep();
         return;
       }
@@ -699,6 +837,7 @@
   MiRutina.Player = {
     updateMuteUI,
     updateSpeedUI,
+    playHabitSound,
     setUIRefreshCallback,
     buildStretchQueue,
     buildPelvicQueue,

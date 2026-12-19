@@ -12,18 +12,7 @@
       { id: 'm_barrer', label: 'Barrer / orden rápido' },
       { id: 'm_rutina', label: 'Rutina matutina', autoNote: 'Se marca al terminar', system: 'morning_workout' }
     ],
-    tarde: [
-      { id: 't_agua', label: 'Hidratación' },
-      {
-        id: 't_entreno',
-        label: 'Entrenamiento principal (~25–30 min)',
-        autoNote: 'Se marca al terminar A, B o C',
-        restLabel: 'Descanso activo / movilidad suave ☕',
-        system: 'main_workout'
-      },
-      { id: 't_caminar', label: 'Caminar o actividad ligera (15–20 min)' },
-      { id: 't_estudio', label: 'Bloque de estudio o proyecto' }
-    ],
+    tarde: [],
     noche: [
       { id: 'n_ordenar', label: 'Ordenar espacio' },
       { id: 'n_cepillar', label: 'Cepillarme los dientes' },
@@ -207,37 +196,37 @@
         {
           slotId: 'a_chest_wide',
           levels: [
-            { level: 1, name: 'Flexiones agarre ancho (rodillas/estándar)', zone: 'Zona Pecho / Tabla Azul', zoneColor: '#5B8FC9', anim: 'board-blue-wide', sets: 3, reps: '8–10 reps', restSec: 50, howTo: 'Coloca los agarres en la posición azul ancha. Si cuesta mantener la línea recta, apoya las rodillas y baja el pecho controlado.' },
-            { level: 2, name: 'Flexiones agarre ancho', zone: 'Zona Pecho / Tabla Azul', zoneColor: '#5B8FC9', anim: 'board-blue-wide', sets: 3, reps: '10–14 reps', restSec: 50, howTo: 'En agarre azul ancho con piernas extendidas, baja el pecho entre las manos manteniendo abdomen firme y codos a ~45°.' },
-            { level: 3, name: 'Flexiones ancho lentas (3s bajando)', zone: 'Zona Pecho / Tabla Azul', zoneColor: '#5B8FC9', anim: 'board-blue-slow', sets: 3, reps: '10–12 reps', restSec: 55, howTo: 'Cuenta 3 segundos completos al descender en la tabla azul y empuja firme arriba sin perder tensión en el pecho.' },
-            { level: 4, name: 'Flexiones ancho con pausa 1s abajo', zone: 'Mantenimiento · Tabla Azul', zoneColor: '#5B8FC9', anim: 'board-blue-slow', sets: 3, reps: '12–15 reps', restSec: 60, howTo: 'Baja en 3 seg, haz una pausa limpia de 1 seg a ras del suelo sin descansar el pecho y sube explosivo.' }
+            { level: 1, name: 'Flexiones agarre ancho (rodillas/estándar)', zone: 'Zona Pecho / Tabla Azul', zoneColor: '#4E8CD4', anim: 'board-blue-wide', sets: 3, reps: '8–10 reps', restSec: 50, howTo: 'Coloca los agarres en la posición azul ancha. Si cuesta mantener la línea recta, apoya las rodillas y baja el pecho controlado.' },
+            { level: 2, name: 'Flexiones agarre ancho', zone: 'Zona Pecho / Tabla Azul', zoneColor: '#4E8CD4', anim: 'board-blue-wide', sets: 3, reps: '10–14 reps', restSec: 50, howTo: 'En agarre azul ancho con piernas extendidas, baja el pecho entre las manos manteniendo abdomen firme y codos a ~45°.' },
+            { level: 3, name: 'Flexiones ancho lentas (3s bajando)', zone: 'Zona Pecho / Tabla Azul', zoneColor: '#4E8CD4', anim: 'board-blue-slow', sets: 3, reps: '10–12 reps', restSec: 55, howTo: 'Cuenta 3 segundos completos al descender en la tabla azul y empuja firme arriba sin perder tensión en el pecho.' },
+            { level: 4, name: 'Flexiones ancho con pausa 1s abajo', zone: 'Mantenimiento · Tabla Azul', zoneColor: '#4E8CD4', anim: 'board-blue-slow', sets: 3, reps: '12–15 reps', restSec: 60, howTo: 'Baja en 3 seg, haz una pausa limpia de 1 seg a ras del suelo sin descansar el pecho y sube explosivo.' }
           ]
         },
         {
           slotId: 'a_chest_upper',
           levels: [
-            { level: 1, name: 'Flexiones inclinadas en cama o silla', zone: 'Pecho · Inicio progresivo', zoneColor: '#5B8FC9', anim: 'incline-pushup', sets: 3, reps: '10–12 reps', restSec: 50, howTo: 'Apoya las manos sobre el borde firme de la cama o silla con cuerpo recto; baja el pecho hacia el borde y empuja.' },
-            { level: 2, name: 'Flexiones agarre medio (Tabla Azul)', zone: 'Zona Pecho / Tabla Azul', zoneColor: '#5B8FC9', anim: 'board-blue-mid', sets: 3, reps: '10–12 reps', restSec: 50, howTo: 'Usa la posición azul media de la tabla. Mantén los codos a 45° del torso para enfocar el pecho sin cargar el hombro.' },
-            { level: 3, name: 'Flexiones declinadas (pies en cama/silla)', zone: 'Pecho superior / Estética', zoneColor: '#5B8FC9', anim: 'decline-pushup', sets: 3, reps: '8–12 reps', restSec: 55, howTo: 'Coloca los pies elevados sobre la silla o cama y las manos en el suelo o tabla azul; baja el pecho controlado.' },
-            { level: 4, name: 'Flexiones declinadas lentas (3s bajada)', zone: 'Mantenimiento · Pecho superior', zoneColor: '#5B8FC9', anim: 'decline-pushup', sets: 3, reps: '10–14 reps', restSec: 60, howTo: 'Con pies elevados en cama/silla, desciende en 3 segundos completos activando abdomen y glúteos para evitar arquear la lumbar.' }
+            { level: 1, name: 'Flexiones con rodillas apoyadas (Tabla Azul)', zone: 'Zona Pecho / Tabla Azul', zoneColor: '#4E8CD4', anim: 'board-blue-knees', sets: 3, reps: '10–12 reps', restSec: 50, howTo: 'Apoya las rodillas en el suelo y coloca los agarres en la posición azul de la tabla; mantén cadera alineada y baja el pecho controlado.' },
+            { level: 2, name: 'Flexiones agarre medio (Tabla Azul)', zone: 'Zona Pecho / Tabla Azul', zoneColor: '#4E8CD4', anim: 'board-blue-mid', sets: 3, reps: '10–12 reps', restSec: 50, howTo: 'Usa la posición azul media de la tabla. Mantén los codos a 45° del torso para enfocar el pecho sin cargar el hombro.' },
+            { level: 3, name: 'Flexiones declinadas (pies en cama + Tabla Azul)', zone: 'Pecho superior / Tabla Azul', zoneColor: '#4E8CD4', anim: 'decline-pushup', sets: 3, reps: '8–12 reps', restSec: 55, howTo: 'Coloca los pies elevados en la cama y las manos en la tabla azul; baja el pecho controlado manteniendo el cuerpo recto.' },
+            { level: 4, name: 'Flexiones declinadas lentas (pies en cama + Tabla Azul)', zone: 'Mantenimiento · Pecho superior', zoneColor: '#4E8CD4', anim: 'decline-pushup', sets: 3, reps: '10–14 reps', restSec: 60, howTo: 'Con pies elevados en cama y manos en la tabla azul, desciende en 3 segundos completos activando abdomen y glúteos.' }
           ]
         },
         {
           slotId: 'a_triceps_push',
           levels: [
-            { level: 1, name: 'Flexiones cerradas suaves (Tabla Amarilla)', zone: 'Zona Tríceps / Tabla Amarilla', zoneColor: '#C99F5A', anim: 'board-yellow', sets: 3, reps: '8–10 reps', restSec: 50, howTo: 'Coloca los agarres en la zona amarilla cerrada. Baja pegando los codos a las costillas (puedes apoyar rodillas al inicio).' },
-            { level: 2, name: 'Flexiones agarre cerrado (Tabla Amarilla)', zone: 'Zona Tríceps / Tabla Amarilla', zoneColor: '#C99F5A', anim: 'board-yellow', sets: 3, reps: '8–12 reps', restSec: 50, howTo: 'Cuerpo recto en plancha, agarre amarillo cerrado. Desciende con codos pegados al cuerpo y extiende firme los tríceps.' },
-            { level: 3, name: 'Flexiones cerradas lentas (3s bajada)', zone: 'Zona Tríceps / Tabla Amarilla', zoneColor: '#C99F5A', anim: 'board-yellow', sets: 3, reps: '10–12 reps', restSec: 55, howTo: 'Controla la bajada durante 3 segundos pegando los brazos al torso y empuja sin abrir los codos hacia afuera.' },
-            { level: 4, name: 'Flexiones cerradas con pausa 1s abajo', zone: 'Mantenimiento · Tríceps', zoneColor: '#C99F5A', anim: 'board-yellow', sets: 3, reps: '12–15 reps', restSec: 60, howTo: 'Pausa 1 segundo en la parte más baja manteniendo los codos junto a las costillas y extiende con control total.' }
+            { level: 1, name: 'Flexiones cerradas suaves (Tabla Verde)', zone: 'Zona Tríceps / Tabla Verde', zoneColor: '#6EA893', anim: 'board-green', sets: 3, reps: '8–10 reps', restSec: 50, howTo: 'Coloca los agarres en la zona verde cerrada. Baja pegando los codos a las costillas (puedes apoyar rodillas al inicio).' },
+            { level: 2, name: 'Flexiones agarre cerrado (Tabla Verde)', zone: 'Zona Tríceps / Tabla Verde', zoneColor: '#6EA893', anim: 'board-green', sets: 3, reps: '8–12 reps', restSec: 50, howTo: 'Cuerpo recto en plancha, agarre verde cerrado. Desciende con codos pegados al cuerpo y extiende firme los tríceps.' },
+            { level: 3, name: 'Flexiones cerradas lentas (3s bajada)', zone: 'Zona Tríceps / Tabla Verde', zoneColor: '#6EA893', anim: 'board-green', sets: 3, reps: '10–12 reps', restSec: 55, howTo: 'Controla la bajada durante 3 segundos pegando los brazos al torso y empuja sin abrir los codos hacia afuera.' },
+            { level: 4, name: 'Flexiones cerradas con pausa 1s abajo', zone: 'Mantenimiento · Tríceps', zoneColor: '#6EA893', anim: 'board-green', sets: 3, reps: '12–15 reps', restSec: 60, howTo: 'Pausa 1 segundo en la parte más baja manteniendo los codos junto a las costillas y extiende con control total.' }
           ]
         },
         {
           slotId: 'a_triceps_kb',
           levels: [
-            { level: 1, name: 'Extensión tríceps tras nuca (KB 4 kg)', zone: 'Tríceps / Kettlebell 4 kg', zoneColor: '#C99F5A', anim: 'kb-triceps-ext', sets: 3, reps: '10 reps / brazo', restSec: 45, howTo: 'De pie o sentado, sujeta la mancuerna rusa de 4 kg sobre la cabeza con un brazo, dobla el codo detrás de la nuca y extiende.' },
-            { level: 2, name: 'Extensión tras nuca controlada (KB 4 kg)', zone: 'Tríceps / Kettlebell 4 kg', zoneColor: '#C99F5A', anim: 'kb-triceps-ext', sets: 3, reps: '12–14 reps / brazo', restSec: 45, howTo: 'Mantén el codo apuntando al techo y pegado cerca de la cabeza mientras bajas la kettlebell y extiendes por completo.' },
-            { level: 3, name: 'Extensión tras nuca lenta 3s (KB 4 kg)', zone: 'Tríceps / Kettlebell 4 kg', zoneColor: '#C99F5A', anim: 'kb-triceps-ext', sets: 3, reps: '12 reps / brazo', restSec: 45, howTo: 'Baja la kettlebell en 3 segundos completos detrás de la cabeza estirando el tríceps y sube firme en 1 segundo.' },
-            { level: 4, name: 'Extensión tras nuca pausa 2s (KB 4 kg)', zone: 'Mantenimiento · Tríceps KB', zoneColor: '#C99F5A', anim: 'kb-triceps-ext', sets: 3, reps: '14–16 reps / brazo', restSec: 50, howTo: 'Baja lento en 3 seg, sostén 2 seg en estiramiento máximo detrás de la nuca y extiende sin arquear la espalda.' }
+            { level: 1, name: 'Extensión tríceps tras nuca (KB 4 kg)', zone: 'Tríceps / Kettlebell 4 kg', zoneColor: '#6EA893', anim: 'kb-triceps-ext', sets: 3, reps: '10 reps / brazo', restSec: 45, howTo: 'De pie o sentado, sujeta la mancuerna rusa de 4 kg sobre la cabeza con un brazo, dobla el codo detrás de la nuca y extiende.' },
+            { level: 2, name: 'Extensión tras nuca controlada (KB 4 kg)', zone: 'Tríceps / Kettlebell 4 kg', zoneColor: '#6EA893', anim: 'kb-triceps-ext', sets: 3, reps: '12–14 reps / brazo', restSec: 45, howTo: 'Mantén el codo apuntando al techo y pegado cerca de la cabeza mientras bajas la kettlebell y extiendes por completo.' },
+            { level: 3, name: 'Extensión tras nuca lenta 3s (KB 4 kg)', zone: 'Tríceps / Kettlebell 4 kg', zoneColor: '#6EA893', anim: 'kb-triceps-ext', sets: 3, reps: '12 reps / brazo', restSec: 45, howTo: 'Baja la kettlebell en 3 segundos completos detrás de la cabeza estirando el tríceps y sube firme en 1 segundo.' },
+            { level: 4, name: 'Extensión tras nuca pausa 2s (KB 4 kg)', zone: 'Mantenimiento · Tríceps KB', zoneColor: '#6EA893', anim: 'kb-triceps-ext', sets: 3, reps: '14–16 reps / brazo', restSec: 50, howTo: 'Baja lento en 3 seg, sostén 2 seg en estiramiento máximo detrás de la nuca y extiende sin arquear la espalda.' }
           ]
         }
       ]
@@ -302,37 +291,37 @@
         {
           slotId: 'c_back_row',
           levels: [
-            { level: 1, name: 'Remo en marco de puerta', zone: 'Espalda / Tracción inicial', zoneColor: '#6EA893', anim: 'door-row', sets: 3, reps: '12–15 reps', restSec: 50, howTo: 'Sujeta el marco de una puerta con pies cerca de la base, inclínate atrás con cuerpo recto y jala el pecho hacia tus manos.' },
-            { level: 2, name: 'Remo con sábana/toalla en puerta', zone: 'Espalda y Bíceps / Tracción', zoneColor: '#6EA893', anim: 'towel-door-row', sets: 4, reps: '10–12 reps', restSec: 50, howTo: 'Anuda una sábana o toalla firme sobre la parte superior de una puerta cerrada (asegura que cierre hacia ti) y jala el pecho.' },
-            { level: 3, name: 'Remo invertido horizontal (sábana/mesa)', zone: 'Espalda media y dorsal', zoneColor: '#6EA893', anim: 'towel-door-row', sets: 4, reps: '10–12 reps', restSec: 55, howTo: 'Camina los pies más adelante bajo la sábana (o bajo una mesa firme) quedando casi horizontal y lleva el pecho a las manos.' },
-            { level: 4, name: 'Remo invertido con pausa 2s arriba', zone: 'Mantenimiento · Espalda', zoneColor: '#6EA893', anim: 'towel-door-row', sets: 4, reps: '12–15 reps', restSec: 60, howTo: 'Jala explosivo juntando los omóplatos, sostén 2 segundos con el pecho arriba y baja controlado en 3 segundos.' }
+            { level: 1, name: 'Remo en marco de puerta', zone: 'Espalda / Tracción inicial', zoneColor: '#D4A552', anim: 'door-row', sets: 3, reps: '12–15 reps', restSec: 50, howTo: 'Sujeta el marco de una puerta con pies cerca de la base, inclínate atrás con cuerpo recto y jala el pecho hacia tus manos.' },
+            { level: 2, name: 'Remo con sábana/toalla en puerta', zone: 'Espalda y Bíceps / Tracción', zoneColor: '#D4A552', anim: 'towel-door-row', sets: 4, reps: '10–12 reps', restSec: 50, howTo: 'Anuda una sábana o toalla firme sobre la parte superior de una puerta cerrada (asegura que cierre hacia ti) y jala el pecho.' },
+            { level: 3, name: 'Remo invertido horizontal (sábana/mesa)', zone: 'Espalda media y dorsal', zoneColor: '#D4A552', anim: 'towel-door-row', sets: 4, reps: '10–12 reps', restSec: 55, howTo: 'Camina los pies más adelante bajo la sábana (o bajo una mesa firme) quedando casi horizontal y lleva el pecho a las manos.' },
+            { level: 4, name: 'Remo invertido con pausa 2s arriba', zone: 'Mantenimiento · Espalda', zoneColor: '#D4A552', anim: 'towel-door-row', sets: 4, reps: '12–15 reps', restSec: 60, howTo: 'Jala explosivo juntando los omóplatos, sostén 2 segundos con el pecho arriba y baja controlado en 3 segundos.' }
           ]
         },
         {
           slotId: 'c_back_kb',
           levels: [
-            { level: 1, name: 'Remo a 1 brazo inclinado (KB 4 kg)', zone: 'Dorsal / Kettlebell 4 kg', zoneColor: '#6EA893', anim: 'kb-row', sets: 3, reps: '12 reps / lado', restSec: 45, howTo: 'Apoya una mano en silla/cama, espalda recta y paralela al suelo; jala la kettlebell hacia tu cadera (no al pecho).' },
-            { level: 2, name: 'Remo a 1 brazo pausa 2s (KB 4 kg)', zone: 'Dorsal / Kettlebell 4 kg', zoneColor: '#6EA893', anim: 'kb-row', sets: 3, reps: '14 reps / lado', restSec: 45, howTo: 'Jala la kettlebell hacia la cadera, sostén 2 seg apretando la espalda arriba y baja sin girar el torso.' },
-            { level: 3, name: 'Remo a 1 brazo lento 3s (KB 4 kg)', zone: 'Dorsal / Kettlebell 4 kg', zoneColor: '#6EA893', anim: 'kb-row', sets: 3, reps: '15 reps / lado', restSec: 45, howTo: 'Sube firme con pausa de 1 seg arriba y extiende el brazo contando 3 seg completos sintiendo el estiramiento del dorsal.' },
-            { level: 4, name: 'Remo unilateral pausa + lento (KB/mochila)', zone: 'Mantenimiento · Dorsal', zoneColor: '#6EA893', anim: 'kb-row', sets: 3, reps: '15–18 reps / lado', restSec: 50, howTo: 'Sostén 2 seg arriba + bajada en 3 seg (puedes usar la KB o una mochila con libros para más carga).' }
+            { level: 1, name: 'Remo a 1 brazo inclinado (KB 4 kg)', zone: 'Dorsal / Kettlebell 4 kg', zoneColor: '#D4A552', anim: 'kb-row', sets: 3, reps: '12 reps / lado', restSec: 45, howTo: 'Apoya una mano firme sobre tu propio muslo o rodilla, espalda recta y paralela al suelo; jala la kettlebell hacia tu cadera (no al pecho).' },
+            { level: 2, name: 'Remo a 1 brazo pausa 2s (KB 4 kg)', zone: 'Dorsal / Kettlebell 4 kg', zoneColor: '#D4A552', anim: 'kb-row', sets: 3, reps: '14 reps / lado', restSec: 45, howTo: 'Jala la kettlebell hacia la cadera, sostén 2 seg apretando la espalda arriba y baja sin girar el torso.' },
+            { level: 3, name: 'Remo a 1 brazo lento 3s (KB 4 kg)', zone: 'Dorsal / Kettlebell 4 kg', zoneColor: '#D4A552', anim: 'kb-row', sets: 3, reps: '15 reps / lado', restSec: 45, howTo: 'Sube firme con pausa de 1 seg arriba y extiende el brazo contando 3 seg completos sintiendo el estiramiento del dorsal.' },
+            { level: 4, name: 'Remo unilateral pausa + lento (KB/mochila)', zone: 'Mantenimiento · Dorsal', zoneColor: '#D4A552', anim: 'kb-row', sets: 3, reps: '15–18 reps / lado', restSec: 50, howTo: 'Sostén 2 seg arriba + bajada en 3 seg (puedes usar la KB o una mochila con libros para más carga).' }
           ]
         },
         {
           slotId: 'c_shoulders_press',
           levels: [
-            { level: 1, name: 'Press de hombro a 1 brazo (KB 4 kg)', zone: 'Hombros / Kettlebell 4 kg', zoneColor: '#D16B6B', anim: 'kb-shoulder-press', sets: 3, reps: '12 reps / brazo', restSec: 45, howTo: 'De pie con abdomen firme y glúteos apretados, empuja la kettlebell desde el hombro recto hacia el techo sin arquear.' },
-            { level: 2, name: 'Flexiones posición Hombros (Tabla Roja)', zone: 'Zona Hombros / Tabla Roja', zoneColor: '#D16B6B', anim: 'board-red', sets: 3, reps: '10–12 reps', restSec: 50, howTo: 'Coloca los agarres en la zona roja. Inclina ligeramente el peso hacia adelante al bajar para enfatizar los hombros.' },
-            { level: 3, name: 'Flexiones en pica', zone: 'Hombros / Tabla o suelo', zoneColor: '#D16B6B', anim: 'pike-pushup', sets: 3, reps: '8–10 reps', restSec: 55, howTo: 'Eleva la cadera formando una V invertida, baja la coronilla hacia el frente de las manos y empuja arriba.' },
-            { level: 4, name: 'Flexiones en pica lentas / pies elevados', zone: 'Mantenimiento · Hombros', zoneColor: '#D16B6B', anim: 'pike-pushup', sets: 3, reps: '10–12 reps', restSec: 60, howTo: 'Baja en 3 segundos formando un triángulo con tus manos y cabeza (puedes apoyar pies en escalón bajo) y empuja firme.' }
+            { level: 1, name: 'Press de hombro a 1 brazo (KB 4 kg)', zone: 'Hombros / Kettlebell 4 kg', zoneColor: '#C96A6A', anim: 'kb-shoulder-press', sets: 3, reps: '12 reps / brazo', restSec: 45, howTo: 'De pie con abdomen firme y glúteos apretados, empuja la kettlebell desde el hombro recto hacia el techo sin arquear.' },
+            { level: 2, name: 'Flexiones posición Hombros (Tabla Roja)', zone: 'Zona Hombros / Tabla Roja', zoneColor: '#C96A6A', anim: 'board-red', sets: 3, reps: '10–12 reps', restSec: 50, howTo: 'Coloca los agarres en la zona roja. Inclina ligeramente el peso hacia adelante al bajar para enfatizar los hombros.' },
+            { level: 3, name: 'Flexiones en pica', zone: 'Hombros / Tabla o suelo', zoneColor: '#C96A6A', anim: 'pike-pushup', sets: 3, reps: '8–10 reps', restSec: 55, howTo: 'Eleva la cadera formando una V invertida, baja la coronilla hacia el frente de las manos y empuja arriba.' },
+            { level: 4, name: 'Flexiones en pica lentas / pies elevados', zone: 'Mantenimiento · Hombros', zoneColor: '#C96A6A', anim: 'pike-pushup', sets: 3, reps: '10–12 reps', restSec: 60, howTo: 'Baja en 3 segundos formando un triángulo con tus manos y cabeza (puedes apoyar pies en escalón bajo) y empuja firme.' }
           ]
         },
         {
           slotId: 'c_shoulders_lat',
           levels: [
-            { level: 1, name: 'Elevación lateral a 1 brazo (KB 4 kg)', zone: 'Hombro lateral · Silueta en V', zoneColor: '#D16B6B', anim: 'kb-lateral-raise', sets: 3, reps: '10–12 reps / lado', restSec: 40, howTo: 'De pie, sube el brazo hacia el costado hasta la altura del hombro con el codo apenas flexionado; no balancees el cuerpo.' },
-            { level: 2, name: 'Elevación lateral controlada (KB 4 kg)', zone: 'Hombro lateral / KB 4 kg', zoneColor: '#D16B6B', anim: 'kb-lateral-raise', sets: 3, reps: '12–15 reps / lado', restSec: 40, howTo: 'Lleva el brazo ligeramente hacia adelante (plano escapular) subiendo con el codo guiando el movimiento.' },
-            { level: 3, name: 'Elevación lateral pausa 1s arriba (KB 4 kg)', zone: 'Hombro lateral / KB 4 kg', zoneColor: '#D16B6B', anim: 'kb-lateral-raise', sets: 3, reps: '12–15 reps / lado', restSec: 45, howTo: 'Sube hasta alinear con el hombro, pausa 1 seg sin encoger el cuello y baja lento en 2 segundos.' },
-            { level: 4, name: 'Elevación lateral lenta 3s (KB 4 kg)', zone: 'Mantenimiento · Hombro lateral', zoneColor: '#D16B6B', anim: 'kb-lateral-raise', sets: 3, reps: '15 reps / lado', restSec: 45, howTo: 'Pausa 1 seg arriba y resiste toda la bajada contando 3 seg completos manteniendo tensión continua en el deltoides.' }
+            { level: 1, name: 'Elevación lateral a 1 brazo (KB 4 kg)', zone: 'Hombro lateral · Silueta en V', zoneColor: '#C96A6A', anim: 'kb-lateral-raise', sets: 3, reps: '10–12 reps / lado', restSec: 40, howTo: 'De pie, sube el brazo hacia el costado hasta la altura del hombro con el codo apenas flexionado; no balancees el cuerpo.' },
+            { level: 2, name: 'Elevación lateral controlada (KB 4 kg)', zone: 'Hombro lateral / KB 4 kg', zoneColor: '#C96A6A', anim: 'kb-lateral-raise', sets: 3, reps: '12–15 reps / lado', restSec: 40, howTo: 'Lleva el brazo ligeramente hacia adelante (plano escapular) subiendo con el codo guiando el movimiento.' },
+            { level: 3, name: 'Elevación lateral pausa 1s arriba (KB 4 kg)', zone: 'Hombro lateral / KB 4 kg', zoneColor: '#C96A6A', anim: 'kb-lateral-raise', sets: 3, reps: '12–15 reps / lado', restSec: 45, howTo: 'Sube hasta alinear con el hombro, pausa 1 seg sin encoger el cuello y baja lento en 2 segundos.' },
+            { level: 4, name: 'Elevación lateral lenta 3s (KB 4 kg)', zone: 'Mantenimiento · Hombro lateral', zoneColor: '#C96A6A', anim: 'kb-lateral-raise', sets: 3, reps: '15 reps / lado', restSec: 45, howTo: 'Pausa 1 seg arriba y resiste toda la bajada contando 3 seg completos manteniendo tensión continua en el deltoides.' }
           ]
         },
         {
@@ -357,6 +346,36 @@
     }
   };
 
+  const ABS_PILLARS = {
+    abs1: { name: 'Superior', accent: '#7CA3C9', badgeClass: 'badge-sky', dotClass: 'dot-sky' },
+    abs2: { name: 'Inferior', accent: '#6EA893', badgeClass: 'badge-teal', dotClass: 'dot-teal' },
+    abs3: { name: 'Oblicuos', accent: '#C99F5A', badgeClass: 'badge-amber', dotClass: 'dot-amber' },
+    abs4: { name: 'Estabilidad', accent: '#8488C9', badgeClass: 'badge-indigo', dotClass: 'dot-indigo' }
+  };
+
+  const ABS_BANK = [
+    // Pilar 1 — Superior
+    { id: 'abs-crunch-pause', anim: 'abs-crunch-pause', pillar: 'abs1', name: 'Crunch controlado (pausa 2s)', dose: '12–15 reps', mode: 'reps', repsLabel: '12–15 reps', perSide: false, restSec: 20, howTo: 'Boca arriba con pies apoyados, eleva escápulas sin jalar el cuello, pausa 2 seg arriba apretando el abdomen y baja lento.' },
+    { id: 'abs-toe-touches', anim: 'abs-toe-touches', pillar: 'abs1', name: 'Toques a puntas (piernas arriba)', dose: '15 reps', mode: 'reps', repsLabel: '15 reps', perSide: false, restSec: 20, howTo: 'Con piernas extendidas hacia el techo, despega los hombros del suelo buscando tocar las puntas de tus pies y baja controlado.' },
+    { id: 'abs-reach-crunch', anim: 'abs-reach-crunch', pillar: 'abs1', name: 'Crunch con brazos extendidos', dose: '14 reps', mode: 'reps', repsLabel: '14 reps', perSide: false, restSec: 20, howTo: 'Extiende los brazos hacia las rodillas y sube el torso alto con control, manteniendo la lumbar pegada a la colchoneta.' },
+    { id: 'abs-kb-crunch', anim: 'abs-kb-crunch', pillar: 'abs1', name: 'Crunch con KB 4 kg al pecho', dose: '12 reps', mode: 'reps', repsLabel: '12 reps', perSide: false, restSec: 25, howTo: 'Sujeta la kettlebell de 4 kg pegada al pecho, sube exhalando y controla la bajada en 2 segundos para mayor estímulo.' },
+    // Pilar 2 — Inferior
+    { id: 'leg-raises', anim: 'leg-raises', pillar: 'abs2', name: 'Elevación de piernas', dose: '12 reps', mode: 'reps', repsLabel: '12 reps', perSide: false, restSec: 20, howTo: 'Boca arriba con manos bajo los glúteos, sube ambas piernas juntas y bájalas lento sin despegar la zona lumbar.' },
+    { id: 'abs-reverse-crunch', anim: 'abs-reverse-crunch', pillar: 'abs2', name: 'Encogimientos invertidos', dose: '12–14 reps', mode: 'reps', repsLabel: '12–14 reps', perSide: false, restSec: 20, howTo: 'Con rodillas dobladas a 90°, lleva las rodillas hacia el pecho despegando ligeramente la pelvis del suelo y baja lento.' },
+    { id: 'abs-flutter-kicks', anim: 'abs-flutter-kicks', pillar: 'abs2', name: 'Patadas tijera (Flutter kicks)', dose: '30 seg', mode: 'time', durationSec: 30, perSide: false, restSec: 20, howTo: 'Mantén hombros levemente elevados y lumbar pegada al suelo mientras alternas patadas cortas y controladas en el aire.' },
+    { id: 'abs-hollow-hold', anim: 'abs-hollow-hold', pillar: 'abs2', name: 'Posición Hollow (Barco)', dose: '25 seg', mode: 'time', durationSec: 25, perSide: false, restSec: 25, howTo: 'Aprieta abdomen pegando la lumbar a la colchoneta, eleva hombros y piernas rectas a ras del suelo con brazos estirados atrás.' },
+    // Pilar 3 — Oblicuos
+    { id: 'bicycle-crunch', anim: 'bicycle-crunch', pillar: 'abs3', name: 'Crunch bicicleta', dose: '20 reps', mode: 'reps', repsLabel: '20 reps', perSide: false, restSec: 20, howTo: 'Boca arriba, lleva el codo hacia la rodilla contraria mientras extiendes la otra pierna en el aire con movimiento fluido.' },
+    { id: 'side-plank', anim: 'side-plank', pillar: 'abs3', name: 'Plancha lateral', dose: '25 seg / lado', mode: 'time', durationSec: 25, perSide: true, restSec: 20, howTo: 'Apoya un antebrazo bajo el hombro con pies juntos y eleva la cadera formando una línea recta lateral para oblicuos.' },
+    { id: 'abs-russian-twist', anim: 'abs-russian-twist', pillar: 'abs3', name: 'Giros rusos (KB 4 kg / sin peso)', dose: '20 reps', mode: 'reps', repsLabel: '20 reps', perSide: false, restSec: 20, howTo: 'Sentado en ligera V con espalda recta, gira el torso de un lado a otro llevando las manos o la KB hacia cada cadera.' },
+    { id: 'heel-taps', anim: 'heel-taps', pillar: 'abs3', name: 'Toque de talones alterno', dose: '30 seg', mode: 'time', durationSec: 30, perSide: false, restSec: 20, howTo: 'Boca arriba con rodillas flexionadas y hombros ligeramente elevados, inclina el torso a cada lado tocando tus talones.' },
+    // Pilar 4 — Estabilidad
+    { id: 'plank', anim: 'plank', pillar: 'abs4', name: 'Plancha abdominal', dose: '40 seg', mode: 'time', durationSec: 40, perSide: false, restSec: 20, howTo: 'Apoya antebrazos y puntas de pies en línea recta. Aprieta abdomen y glúteos respirando de forma constante.' },
+    { id: 'abs-mountain-climbers', anim: 'abs-mountain-climbers', pillar: 'abs4', name: 'Escaladores lentos', dose: '30 seg', mode: 'time', durationSec: 30, perSide: false, restSec: 20, howTo: 'Desde plancha alta con brazos rectos, lleva una rodilla al pecho de forma lenta y controlada sin levantar la cadera.' },
+    { id: 'shoulder-taps', anim: 'shoulder-taps', pillar: 'abs4', name: 'Plancha con toque de hombros', dose: '30 seg', mode: 'time', durationSec: 30, perSide: false, restSec: 20, howTo: 'En plancha alta con pies separados, toca alternadamente cada hombro evitando que la cadera se balancee.' },
+    { id: 'abs-kb-plank-drag', anim: 'abs-kb-plank-drag', pillar: 'abs4', name: 'Arrastre lateral en plancha (KB 4 kg)', dose: '12 reps', mode: 'reps', repsLabel: '12 reps', perSide: false, restSec: 25, howTo: 'En plancha alta con la KB de 4 kg a un lado, arrástrala por debajo del torso hacia el otro lado manteniendo la pelvis quieta.' }
+  ];
+
   const ABS_EXERCISES = [
     { name: 'Elevación de piernas', anim: 'leg-raises', mode: 'reps', repsLabel: '12 reps', perSide: false, restSec: 20, howTo: 'Boca arriba con manos bajo los glúteos, sube ambas piernas juntas y bájalas lento sin despegar la zona lumbar.' },
     { name: 'Crunch bicicleta', anim: 'bicycle-crunch', mode: 'reps', repsLabel: '20 reps', perSide: false, restSec: 20, howTo: 'Boca arriba, lleva el codo hacia la rodilla contraria mientras extiendes la otra pierna con movimiento controlado.' },
@@ -373,6 +392,8 @@
     NIGHT_BREATHING_STEP,
     WARMUPS,
     ABC_ROUTINES,
+    ABS_PILLARS,
+    ABS_BANK,
     ABS_EXERCISES
   };
 })(window);

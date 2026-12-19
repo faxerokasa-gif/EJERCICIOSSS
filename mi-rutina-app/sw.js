@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mi-rutina-v3';
+const CACHE_NAME = 'mi-rutina-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,11 @@ const ASSETS = [
   './icons/favicon.png',
   './js/data.js',
   './js/storage.js',
+  './js/anim-kinematics.js',
+  './js/anim-character.js',
+  './js/anim-engine.js',
   './js/animations.js',
+  './js/board-guide.js',
   './js/player.js',
   './js/calendar.js',
   './js/app.js'

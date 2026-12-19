@@ -87,107 +87,169 @@
               <div id="morningHabitsList" class="habits-list"></div>
             </div>
 
-            <button id="startAllMorningBtn" type="button" class="btn-primary-gradient">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-              <span id="startAllMorningLabel">Hacer todo seguido (~13 min)</span>
-            </button>
-
-            <article class="card">
-              <div class="card-header-row">
-                <div>
-                  <span class="pill-badge badge-sky">Bloque 1 · 3–4 min</span>
-                  <h3 class="card-title mt-1.5">Estiramiento Suave</h3>
-                  <p class="card-subtitle">Suelta cuello, espalda y cadera recién levantado.</p>
-                </div>
-                <button id="startStretchBtn" type="button" class="btn-small-light">Empezar</button>
+            <div class="split-cta-wrap">
+              <div class="split-cta-row">
+                <button id="startAllMorningBtn" type="button" class="split-cta-main">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                  <span id="startAllMorningLabel">Empezar rutina matutina (~13 min)</span>
+                </button>
+                <button id="morningModeToggleBtn" type="button" class="split-cta-caret" aria-expanded="false" aria-haspopup="menu" aria-label="Opciones de rutina matutina">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
               </div>
-              <div id="stretchPreviewList" class="mini-grid-3"></div>
-            </article>
-
-            <article class="card">
-              <div>
-                <span class="pill-badge badge-teal">Bloque 2 · 8–10 min · Rotación diaria</span>
-                <h3 class="card-title mt-1.5">Pelvic Flow &amp; Core</h3>
-                <p class="card-subtitle">Apertura → 2 vueltas (Potencia + Soporte) → Descompresión.</p>
-              </div>
-
-              <div id="dailyPelvicList" class="habits-list"></div>
-
-              <div class="action-row-wrap">
-                <button id="startPelvicBtn" type="button" class="btn-teal-flex">Empezar</button>
-                <button id="shufflePelvicBtn" type="button" class="btn-secondary">
+              <div id="morningModeMenu" class="split-cta-menu hidden" role="menu">
+                <button id="morningOptFull" type="button" class="split-cta-item" role="menuitem">
+                  <span>Todo seguido</span>
+                  <span id="morningOptFullMins" class="split-cta-meta">~13 min</span>
+                </button>
+                <button id="morningOptStretch" type="button" class="split-cta-item" role="menuitem">
+                  <span>Solo Estiramiento</span>
+                  <span class="split-cta-meta">~4 min</span>
+                </button>
+                <button id="morningOptPelvic" type="button" class="split-cta-item" role="menuitem">
+                  <span>Solo Pelvic Flow</span>
+                  <span class="split-cta-meta">~9 min</span>
+                </button>
+                <div class="split-cta-divider"></div>
+                <button id="morningOptShuffle" type="button" class="split-cta-item" role="menuitem">
+                  <span>Cambiar rotación de hoy</span>
                   <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                   </svg>
-                  <span>Cambiar</span>
                 </button>
-                <button id="openBankBtn" type="button" class="btn-outline">Ver banco (16)</button>
               </div>
-            </article>
+            </div>
+
+            <div class="compact-actions-row">
+              <button id="toggleMorningPreviewBtn" type="button" class="eye-toggle-btn" aria-expanded="false">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+                <span>Ver rutina de hoy</span>
+                <svg id="morningPreviewChevron" width="13" height="13" class="drawer-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <button id="openBankBtn" type="button" class="btn-outline" style="white-space: nowrap;">Banco (16)</button>
+            </div>
+
+            <div id="morningRoutineDrawer" class="accordion-content">
+              <div class="accordion-inner">
+                <article class="card drawer-card">
+                  <div>
+                    <span class="pill-badge badge-sky">Bloque 1 · 3–4 min</span>
+                    <h3 class="card-title mt-1.5">Estiramiento Suave</h3>
+                    <p class="card-subtitle">Suelta cuello, espalda y cadera recién levantado.</p>
+                    <div id="stretchPreviewList" class="mini-grid-3" style="margin-top: 0.65rem;"></div>
+                  </div>
+                  <div class="drawer-divider"></div>
+                  <div>
+                    <span class="pill-badge badge-teal">Bloque 2 · 8–10 min · Rotación diaria</span>
+                    <h3 class="card-title mt-1.5">Pelvic Flow &amp; Core</h3>
+                    <p class="card-subtitle">Apertura → 2 vueltas (Potencia + Soporte) → Descompresión.</p>
+                    <div id="dailyPelvicList" class="habits-list" style="margin-top: 0.65rem;"></div>
+                  </div>
+                </article>
+              </div>
+            </div>
           </section>
 
           <!-- ==================== TARDE ==================== -->
           <section id="tab-tarde" class="tab-panel hidden">
-            <div class="card">
-              <div class="card-header-row">
-                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                  <h2 class="section-title">Hábitos de tarde</h2>
-                  <span id="restDayBadgeToday" class="pill-badge badge-amber hidden">Descanso ☕</span>
-                </div>
-                <div class="inline-actions">
-                  <span id="afternoonHabitsCount" class="text-xs font-semibold text-slate-400">0/4</span>
-                  <button type="button" data-edit-habits="tarde" class="edit-link-btn">Editar</button>
-                </div>
-              </div>
-              <div id="afternoonHabitsList" class="habits-list"></div>
-            </div>
-
             <article class="card">
               <div>
                 <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                   <span class="pill-badge badge-amber">~25–30 min · 4 días/sem</span>
-                  <span id="nextDayBadge" class="text-xs font-semibold text-teal-400">Toca hoy: Día A</span>
+                  <span id="nextDayBadge" class="text-xs font-semibold text-teal-400">Toca hoy · Día A</span>
+                  <span id="restDayBadgeToday" class="pill-badge badge-amber hidden">Descanso ☕</span>
                 </div>
-                <h3 class="card-title mt-1.5">Entrenamiento Principal</h3>
-                <p class="card-subtitle" style="margin-top: 0.25rem;">Toca cualquier ejercicio para ver su técnica o ajustar su nivel (Nv. 1–4).</p>
-              </div>
-
-              <div class="abc-tabs-nav">
-                <button data-abc="A" class="abc-tab-btn" type="button">Día A</button>
-                <button data-abc="B" class="abc-tab-btn" type="button">Día B</button>
-                <button data-abc="C" class="abc-tab-btn" type="button">Día C</button>
-              </div>
-
-              <div>
-                <p id="abcTitle" class="text-sm font-bold text-slate-100" style="margin: 0;"></p>
+                <h3 id="abcTitle" class="card-title mt-1.5">Día A: Pecho y Tríceps</h3>
                 <p id="abcSubtitle" class="card-subtitle"></p>
-                <div id="abcExerciseList" class="habits-list" style="margin-top: 0.75rem;"></div>
               </div>
-
-              <label class="warmup-toggle-row">
-                <div>
-                  <p class="text-xs font-semibold text-slate-200" style="margin: 0;">Incluir calentamiento (3 min)</p>
-                  <p id="abcWarmupDesc" class="text-xs text-slate-400 mt-0.5" style="margin-bottom: 0;"></p>
-                </div>
-                <input id="includeWarmupToggle" type="checkbox" checked />
-              </label>
 
               <button id="startAbcBtn" type="button" class="btn-amber-full">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
                 <span id="startAbcBtnText">Empezar Día A</span>
               </button>
+
+              <div class="compact-actions-row">
+                <button id="toggleAbcExercisesBtn" type="button" class="eye-toggle-btn" aria-expanded="false">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                  </svg>
+                  <span>Ver ejercicios</span>
+                  <svg id="abcExercisesChevron" width="13" height="13" class="drawer-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <button id="toggleAbcDayPickerBtn" type="button" class="btn-outline compact-caret-btn" aria-expanded="false">
+                  <span>Cambiar día</span>
+                  <svg id="abcDayPickerChevron" width="13" height="13" class="drawer-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+              </div>
+
+              <div id="abcDayPickerDrawer" class="accordion-content">
+                <div class="accordion-inner">
+                  <div class="abc-tabs-nav" style="margin-top: 0.2rem;">
+                    <button data-abc="A" class="abc-tab-btn" type="button">Día A</button>
+                    <button data-abc="B" class="abc-tab-btn" type="button">Día B</button>
+                    <button data-abc="C" class="abc-tab-btn" type="button">Día C</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="abcExercisesDrawer" class="accordion-content">
+                <div class="accordion-inner">
+                  <div style="display: flex; flex-direction: column; gap: 0.7rem; padding-top: 0.2rem;">
+                    <div id="abcExerciseList" class="habits-list"></div>
+                    <label class="warmup-toggle-row">
+                      <div>
+                        <p class="text-xs font-semibold text-slate-200" style="margin: 0;">Incluir calentamiento (3 min)</p>
+                        <p id="abcWarmupDesc" class="text-xs text-slate-400 mt-0.5" style="margin-bottom: 0;"></p>
+                      </div>
+                      <input id="includeWarmupToggle" type="checkbox" checked />
+                    </label>
+                  </div>
+                </div>
+              </div>
             </article>
 
             <article class="card">
-              <div class="card-header-row">
-                <div>
-                  <span class="pill-badge badge-indigo">Sugerido tras Día A y B</span>
-                  <h3 class="card-title mt-1.5">Abdomen Express (~9 min)</h3>
-                  <p class="card-subtitle">2 vueltas seguidas · 20s descanso · incluye oblicuos.</p>
+              <div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                  <span id="absScheduleBadge" class="pill-badge badge-indigo">Toca hoy · Interdiario</span>
+                  <span id="absEstDurationBadge" class="pill-badge badge-slate">~8 min · 2 vueltas</span>
                 </div>
-                <button id="startAbsBtn" type="button" class="btn-small-indigo">Empezar</button>
+                <h3 class="card-title mt-1.5">Abdomen · 4 Pilares</h3>
+                <p class="card-subtitle">Superior · Inferior · Oblicuos · Estabilidad (rotación diaria).</p>
               </div>
-              <div id="absPreviewList" class="mini-grid-2"></div>
+
+              <button id="startAbsBtn" type="button" class="btn-amber-full">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                <span id="startAbsBtnText">Empezar Abdomen (~9 min)</span>
+              </button>
+
+              <div class="compact-actions-row">
+                <button id="toggleAbsPreviewBtn" type="button" class="eye-toggle-btn" aria-expanded="false">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                  </svg>
+                  <span>Ver circuito</span>
+                  <svg id="absPreviewChevron" width="13" height="13" class="drawer-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <button id="shuffleAbsBtn" type="button" class="btn-secondary" style="padding: 0.58rem 0.78rem;">
+                  <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                  </svg>
+                  <span>Cambiar</span>
+                </button>
+                <button id="openAbsBankBtn" type="button" class="btn-outline" style="padding: 0.58rem 0.78rem; white-space: nowrap;">Banco (16)</button>
+              </div>
+
+              <div id="absRoutineDrawer" class="accordion-content">
+                <div class="accordion-inner">
+                  <div id="absPreviewList" class="habits-list" style="padding-top: 0.2rem;"></div>
+                </div>
+              </div>
             </article>
           </section>
 
@@ -315,16 +377,6 @@
             <div id="defaultRestDaysPills" class="rest-days-pills"></div>
 
             <div style="border-top: 1px solid #272930; padding-top: 0.85rem;">
-              <h3 class="section-title">Estilo de personaje</h3>
-              <p class="card-subtitle">Elige cómo se ven las animaciones de tus ejercicios.</p>
-              <div id="charStyleSwitcher" class="style-switcher-row" style="margin-top: 0.65rem;">
-                <button type="button" class="char-style-pill active" data-char-style="blue">Camiseta Azul</button>
-                <button type="button" class="char-style-pill" data-char-style="obsidian">Obsidiana</button>
-                <button type="button" class="char-style-pill" data-char-style="stick">Stickman</button>
-              </div>
-            </div>
-
-            <div style="border-top: 1px solid #272930; padding-top: 0.85rem;">
               <h3 class="section-title">Copia de seguridad</h3>
               <p class="card-subtitle">Guarda o restaura tu historial si cambias de teléfono.</p>
               <div class="action-row-wrap" style="margin-top: 0.65rem;">
@@ -355,21 +407,15 @@
     <div class="modal-box-lg">
       <div class="modal-header">
         <div>
-          <h2 class="card-title">Banco Pelvic Flow &amp; Core (16)</h2>
-          <p class="card-subtitle">Filtra por pilar para consultar técnica y dosis.</p>
+          <h2 id="bankModalTitle" class="card-title">Banco Pelvic Flow &amp; Core (16)</h2>
+          <p id="bankModalSubtitle" class="card-subtitle">Filtra por pilar para consultar técnica y dosis.</p>
         </div>
         <button id="closeBankBtn" type="button" class="icon-close-btn" aria-label="Cerrar banco">
           <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <div class="bank-filters">
-        <button data-bank-filter="all" class="bank-filter-btn active" type="button">Todos (16)</button>
-        <button data-bank-filter="pilar1" class="bank-filter-btn" type="button">Flujo (5)</button>
-        <button data-bank-filter="pilar2" class="bank-filter-btn" type="button">Potencia (4)</button>
-        <button data-bank-filter="pilar3" class="bank-filter-btn" type="button">Soporte (4)</button>
-        <button data-bank-filter="pilar4" class="bank-filter-btn" type="button">Control (3)</button>
-      </div>
+      <div id="bankFiltersBar" class="bank-filters"></div>
 
       <div id="bankGrid" class="bank-grid"></div>
     </div>
@@ -509,13 +555,28 @@
         <h2 id="playerExName" class="text-xl font-extrabold text-slate-100" style="margin: 0; line-height: 1.25;">Ejercicio</h2>
 
         <div class="mt-2">
-          <button id="playerHowToToggle" type="button" class="text-xs font-semibold text-slate-400" style="display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;">
-            <span>¿Cómo se hace?</span>
-            <svg id="playerHowToChevron" width="14" height="14" style="transition: transform 0.2s;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-          </button>
+          <div class="player-help-pills">
+            <button id="playerHowToToggle" type="button" class="player-help-pill" aria-expanded="false">
+              <span>¿Cómo se hace?</span>
+              <svg id="playerHowToChevron" width="13" height="13" class="drawer-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <button id="playerBoardToggle" type="button" class="player-help-pill is-board hidden" aria-expanded="false">
+              <span class="board-help-q">?</span>
+              <span>Posición tabla</span>
+              <svg id="playerBoardChevron" width="13" height="13" class="drawer-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+          </div>
           <div id="playerHowToContent" class="accordion-content">
             <div class="accordion-inner">
               <p id="playerHowToText" class="howto-box" style="margin-bottom: 0;"></p>
+            </div>
+          </div>
+          <div id="playerBoardDrawer" class="accordion-content">
+            <div class="accordion-inner">
+              <div class="board-drawer-box">
+                <div id="playerBoardSvgHost" class="board-drawer-svg"></div>
+                <p id="playerBoardSubtitle" class="board-drawer-sub"></p>
+              </div>
             </div>
           </div>
         </div>
@@ -534,9 +595,17 @@
         </div>
       </div>
 
-      <div id="repsDisplayArea" class="hidden" style="text-align: center; padding: 0.5rem 0;">
-        <p id="playerRepsGoal" class="text-3xl font-extrabold text-slate-100" style="margin: 0;">10–15 reps</p>
-        <p class="text-xs text-slate-400 mt-1" style="margin-bottom: 0;">Mantén buena técnica y pulsa al terminar la serie</p>
+      <div id="repsDisplayArea" class="hidden" style="text-align: center; padding: 0.35rem 0;">
+        <p id="playerRepsTarget" class="reps-target-hint">Meta: 10–12 reps</p>
+        <div class="reps-stepper-row">
+          <button id="playerRepsMinusBtn" type="button" class="reps-step-btn" aria-label="Restar repetición">−</button>
+          <div class="reps-counter-display">
+            <span id="playerRepsValue" class="reps-count-num">10</span>
+            <span id="playerRepsUnit" class="reps-count-unit">reps</span>
+          </div>
+          <button id="playerRepsPlusBtn" type="button" class="reps-step-btn" aria-label="Sumar repetición">+</button>
+        </div>
+        <p class="text-xs text-slate-400 mt-1" style="margin-bottom: 0;">Ajusta las reps logradas y pulsa al terminar la serie</p>
       </div>
 
       <div class="player-controls">
@@ -598,7 +667,11 @@
   <!-- Scripts ordenados (compatibles con file:// y HTTPS PWA) -->
   <script defer src="./js/data.js"></script>
   <script defer src="./js/storage.js"></script>
+  <script defer src="./js/anim-kinematics.js"></script>
+  <script defer src="./js/anim-character.js"></script>
+  <script defer src="./js/anim-engine.js"></script>
   <script defer src="./js/animations.js"></script>
+  <script defer src="./js/board-guide.js"></script>
   <script defer src="./js/player.js"></script>
   <script defer src="./js/calendar.js"></script>
   <script defer src="./js/app.js"></script>
